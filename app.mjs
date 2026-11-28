@@ -1,7 +1,7 @@
 import {categoryTree,branchProducts,listCategoryNames} from './catalog-tree.mjs?v=20261118-category-board';
 import {sharonLogoMarkup} from './brand.mjs?v=20261117-catalog';
 import {openSourceBarcodes,barcodePreferences,categoryProductIds,reachesCategory,displayCentralProduct} from './product-library.mjs?v=20261117-products';
-import {createSyncQueue,flushBeforeReturn} from './sync-queue.mjs?v=20261117-sync-return';
+import {createSyncQueue} from './sync-queue.mjs?v=20261117-sync-return';
 import {readLaunchContext,publishHostView} from './launch-context.mjs?v=20261118-category-board';
 import {fetchSelectedList} from './selected-list.mjs?v=20261117-session';
 import {syncAccountCatalog,catalogSnapshot} from './catalog-sync.mjs?v=20261126-catalog-recovery';
@@ -791,24 +791,11 @@ function syncCloud(){
  if(openingList)return cloudQueue.current;
  return cloudQueue.request();
 }
-function hasPendingCloudChanges(){
- const snapshot=catalogSnapshot(state),base=state.catalogSync?.base||{categories:[],products:[],recipes:[]};
- return state.lists.some(l=>!l.archived&&(!l.cloud||l.cloud.pending||l.cloud.conflict)) ||
-  !!state.catalogSync?.pending || JSON.stringify(snapshot)!==JSON.stringify(base);
-}
-async function returnToSharon(){
- if(returningToSharon)return;
+function returnToSharon(){
  if(!embedded){location.href=launch.returnUrl;return;}
- returningToSharon=true;const back=$('#returnSharon');if(back)back.disabled=true;
- try{
-  if(openingList||launchPending){
-   if(hasPendingCloudChanges())throw Error('Je lokale wijzigingen wachten nog op synchronisatie. Probeer teruggaan na het openen opnieuw.');
-   window.parent.postMessage({type:'shop:return'},launch.hostOrigin);return;
-  }
-  if(saveBlocked)throw Error('Je lokale gegevens konden niet worden opgeslagen. Herstel eerst je opslag.');
-  await flushBeforeReturn({sync:syncCloud,hasPending:hasPendingCloudChanges,leave:()=>window.parent.postMessage({type:'shop:return'},launch.hostOrigin)});
- }catch(error){$('#saveStatus').textContent=error.message;toast(error.message);}
- finally{returningToSharon=false;if(back)back.disabled=false;}
+ if(returningToSharon||!save())return;
+ returningToSharon=true;
+ window.parent.postMessage({type:'shop:return'},launch.hostOrigin);
 }
 window.addEventListener('message',event=>{
  if(embedded&&event.source===window.parent&&event.origin===launch.hostOrigin&&event.data?.type==='shop:prepare-return')returnToSharon();
