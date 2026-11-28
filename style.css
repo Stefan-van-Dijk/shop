@@ -63,4 +63,3 @@ html:has(body.from-sharon),body.from-sharon{overflow-x:clip;overscroll-behavior-
 .from-sharon nav button,.from-sharon .productSort button{min-width:0}
 .from-sharon .productSort{max-width:100%;flex-wrap:wrap}
 .from-sharon .sectionHeading{flex-wrap:wrap}
-.from-sharon .sharonReturn::before{content:"‹";font-size:20px;line-height:1}
